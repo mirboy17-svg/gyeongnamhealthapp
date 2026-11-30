@@ -32,6 +32,59 @@
             box-shadow: 0 10px 40px -10px rgba(0,0,0,0.04);
             border: 1px solid rgba(226, 232, 240, 0.6);
         }
+
+        /* ★ 4. 메인메뉴 마우스 접근 시 더욱 느리고 부드러운 펼침 애니메이션 (CSS Grid 0fr -> 1fr) */
+        .menu-accordion-wrap {
+            display: grid;
+            grid-template-rows: 0fr;
+            opacity: 0;
+            will-change: grid-template-rows, opacity;
+            transition: grid-template-rows 0.5s cubic-bezier(0.4, 0, 0.2, 1) 0.06s,
+                        opacity 0.36s ease-out 0.02s;
+        }
+        .group:hover .menu-accordion-wrap {
+            grid-template-rows: 1fr;
+            opacity: 1;
+            transition: grid-template-rows 0.62s cubic-bezier(0.25, 0.8, 0.25, 1) 0.06s,
+                        opacity 0.48s ease-out 0.08s;
+        }
+        .menu-accordion-inner {
+            min-height: 0;
+            overflow: hidden;
+            transform: translateY(-4px);
+            will-change: transform;
+            transition: transform 0.48s cubic-bezier(0.4, 0, 0.2, 1) 0.04s;
+        }
+        .group:hover .menu-accordion-inner {
+            transform: translateY(0);
+            transition: transform 0.6s cubic-bezier(0.25, 0.8, 0.25, 1) 0.06s;
+        }
+        .menu-link {
+            transition: background-color 0.35s ease, color 0.35s ease;
+        }
+        .menu-label-slide {
+            transition: transform 0.42s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .menu-link:hover .menu-label-slide,
+        .group:hover > .menu-link .menu-label-slide {
+            transform: translateX(3px);
+        }
+        .menu-chevron {
+            transition: transform 0.52s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.35s ease;
+        }
+        .group:hover > .menu-link .menu-chevron {
+            transform: rotate(90deg);
+            opacity: 0.7;
+        }
+        .sub-menu-link {
+            transition: background-color 0.32s ease, color 0.32s ease;
+        }
+        .sub-menu-link .sub-label-slide {
+            transition: transform 0.38s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .sub-menu-link:hover .sub-label-slide {
+            transform: translateX(3px);
+        }
     </style>
 </head>
 <body class="text-slate-800 antialiased overflow-hidden h-screen flex flex-col">
@@ -2801,8 +2854,8 @@
 
             let html = `
                 <div class="border-b border-slate-100">
-                    <a href="#" onclick="filterByCategory('intro')" class="${currentFilterMain === 'intro' ? 'text-blue-800 font-extrabold bg-blue-50/30' : 'text-slate-800 font-bold hover:text-blue-600 hover:bg-slate-50'} block px-6 py-4 transition-colors text-[14px] flex items-center justify-between">
-                        <span class="tracking-wide">경남지역본부 소개</span>
+                    <a href="#" onclick="filterByCategory('intro')" class="menu-link ${currentFilterMain === 'intro' ? 'text-blue-800 font-extrabold bg-blue-50/30' : 'text-slate-800 font-bold hover:text-blue-600 hover:bg-slate-50'} block px-6 py-4 text-[14px] flex items-center justify-between">
+                        <span class="menu-label-slide tracking-wide">경남지역본부 소개</span>
                         <i class="fas fa-caret-right text-[13px] opacity-30"></i>
                     </a>
                 </div>
@@ -2816,28 +2869,30 @@
 
                 const subs = getSubCatsByMainCat(catName);
                 const hasSubCats = subs.length > 0;
-                let chevronHtml = hasSubCats ? `<i class="fas fa-caret-right text-[13px] opacity-30 transition-transform duration-300 group-hover:rotate-90"></i>` : '';
+                let chevronHtml = hasSubCats ? `<i class="menu-chevron fas fa-caret-right text-[13px] opacity-30"></i>` : '';
 
                 html += `<div class="group relative border-b border-slate-100 bg-emerald-50/10">
-                            <a href="#" onclick="filterByCategory('${catName}')" class="${activeClassMain} block px-6 py-4 transition-colors text-[14px] flex items-center justify-between">
-                                <span class="truncate pr-2 tracking-wide flex items-center"><i class="fas fa-briefcase-medical mr-2.5 opacity-80"></i>${catName}</span>
+                            <a href="#" onclick="filterByCategory('${catName}')" class="menu-link ${activeClassMain} block px-6 py-4 text-[14px] flex items-center justify-between">
+                                <span class="menu-label-slide truncate pr-2 tracking-wide flex items-center"><i class="fas fa-briefcase-medical mr-2.5 opacity-80"></i>${catName}</span>
                                 ${chevronHtml}
                             </a>`;
 
                 if (hasSubCats) {
-                    html += `<div class="max-h-0 group-hover:max-h-[800px] overflow-hidden transition-all duration-500 ease-in-out">
-                                <div class="bg-emerald-50/30 pb-3 pt-1">`;
+                    html += `<div class="menu-accordion-wrap">
+                                <div class="menu-accordion-inner">
+                                    <div class="bg-emerald-50/30 pb-3 pt-1">`;
                     subs.forEach(sub => {
                         const isActiveSub = isExpanded && currentFilterSub === sub.name;
                         const activeClassSub = isActiveSub ? 'text-emerald-700 font-extrabold bg-emerald-100/50' : 'text-emerald-600 font-medium hover:text-emerald-800 hover:bg-emerald-100/30';
                         html += `
-                            <a href="#" onclick="filterByCategory('${catName}', '${escapeJS(sub.name)}')" class="${activeClassSub} block px-6 py-2.5 transition-colors text-[13px] flex items-center justify-between truncate">
-                                <div class="truncate flex items-center"><span class="mr-2 opacity-50 font-bold">-</span> <span class="truncate tracking-wide">${sub.name}</span></div>
+                            <a href="#" onclick="filterByCategory('${catName}', '${escapeJS(sub.name)}')" class="sub-menu-link ${activeClassSub} block px-6 py-2.5 text-[13px] flex items-center justify-between truncate">
+                                <div class="sub-label-slide truncate flex items-center"><span class="mr-2 opacity-50 font-bold">-</span> <span class="truncate tracking-wide">${sub.name}</span></div>
                                 <i class="fas fa-caret-right text-[11px] opacity-20"></i>
                             </a>
                         `;
                     });
-                    html += `   </div>
+                    html += `       </div>
+                                </div>
                              </div>`;
                 }
                 html += `</div>`;
@@ -2845,8 +2900,8 @@
 
             html += `
                 <div class="border-b border-slate-100">
-                    <a href="#" onclick="filterByCategory('all')" class="${currentFilterMain === 'all' ? 'text-blue-800 font-extrabold bg-blue-50/30' : 'text-slate-800 font-bold hover:text-blue-600 hover:bg-slate-50'} block px-6 py-4 transition-colors text-[14px] flex items-center justify-between">
-                        <span class="tracking-wide">전체 자료 보기</span>
+                    <a href="#" onclick="filterByCategory('all')" class="menu-link ${currentFilterMain === 'all' ? 'text-blue-800 font-extrabold bg-blue-50/30' : 'text-slate-800 font-bold hover:text-blue-600 hover:bg-slate-50'} block px-6 py-4 text-[14px] flex items-center justify-between">
+                        <span class="menu-label-slide tracking-wide">전체 자료 보기</span>
                         <i class="fas fa-caret-right text-[13px] opacity-30"></i>
                     </a>
                 </div>
@@ -2854,9 +2909,9 @@
 
             const warningSignMenuHtml = `
                 <div class="border-b border-slate-100 bg-white">
-                    <a href="https://warning-sign-syxh-nu.vercel.app" target="_blank" rel="noopener noreferrer" class="text-emerald-700 font-extrabold hover:text-emerald-800 hover:bg-slate-50 block px-6 py-4 transition-colors text-[14px] flex items-center justify-between" title="[관리요령 및 경고표지 작성]">
-                        <span class="truncate tracking-wide flex items-center gap-1.5">
-                            <span class="truncate">[New 관리요령 및 경고표지 작성]</span>
+                    <a href="https://warning-sign-syxh-nu.vercel.app" target="_blank" rel="noopener noreferrer" class="menu-link text-emerald-700 font-extrabold hover:text-emerald-800 hover:bg-slate-50 block px-6 py-4 text-[14px] flex items-center justify-between" title="[관리요령 및 경고표지 작성]">
+                        <span class="menu-label-slide truncate tracking-wide flex items-center gap-1.5">
+                            <span class="truncate">[관리요령 및 경고표지 작성]</span>
                             <i class="fas fa-external-link-alt text-[12px] text-emerald-600 shrink-0 ml-0.5" title="바로가기"></i>
                         </span>
                     </a>
@@ -2880,31 +2935,31 @@
                 const subs = getSubCatsByMainCat(cat.name);
                 const hasSubCats = subs.length > 0;
                 
-                let chevronHtml = hasSubCats ? `<i class="fas fa-caret-right text-[13px] opacity-30 transition-transform duration-300 group-hover:rotate-90"></i>` : '';
-
-                const expandClass = 'max-h-0 group-hover:max-h-[800px]';
+                let chevronHtml = hasSubCats ? `<i class="menu-chevron fas fa-caret-right text-[13px] opacity-30"></i>` : '';
 
                 html += `<div class="group relative border-b border-slate-100 bg-white">
-                            <a href="#" onclick="filterByCategory('${escapeJS(cat.name)}')" class="${activeClassMain} block px-6 py-4 transition-colors text-[14px] flex items-center justify-between" title="${cat.name}">
-                                <span class="truncate pr-2 tracking-wide">${cat.name}</span>
+                            <a href="#" onclick="filterByCategory('${escapeJS(cat.name)}')" class="menu-link ${activeClassMain} block px-6 py-4 text-[14px] flex items-center justify-between" title="${cat.name}">
+                                <span class="menu-label-slide truncate pr-2 tracking-wide">${cat.name}</span>
                                 ${chevronHtml}
                             </a>
                 `;
 
                 if (hasSubCats) {
-                    html += `<div class="${expandClass} overflow-hidden transition-all duration-500 ease-in-out">
-                                <div class="bg-white pb-3 pt-1">`;
+                    html += `<div class="menu-accordion-wrap">
+                                <div class="menu-accordion-inner">
+                                    <div class="bg-white pb-3 pt-1">`;
                     subs.forEach(sub => {
                         const isActiveSub = isExpanded && currentFilterSub === sub.name;
                         const activeClassSub = isActiveSub ? 'text-blue-700 font-extrabold bg-slate-50' : 'text-slate-600 font-medium hover:text-blue-600 hover:bg-slate-50';
                         html += `
-                            <a href="#" onclick="filterByCategory('${escapeJS(cat.name)}', '${escapeJS(sub.name)}')" class="${activeClassSub} block px-6 py-2.5 transition-colors text-[13px] flex items-center justify-between truncate" title="${sub.name}">
-                                <div class="truncate flex items-center"><span class="mr-2 opacity-50 font-bold">-</span> <span class="truncate tracking-wide">${sub.name}</span></div>
+                            <a href="#" onclick="filterByCategory('${escapeJS(cat.name)}', '${escapeJS(sub.name)}')" class="sub-menu-link ${activeClassSub} block px-6 py-2.5 text-[13px] flex items-center justify-between truncate" title="${sub.name}">
+                                <div class="sub-label-slide truncate flex items-center"><span class="mr-2 opacity-50 font-bold">-</span> <span class="truncate tracking-wide">${sub.name}</span></div>
                                 <i class="fas fa-caret-right text-[11px] opacity-20"></i>
                             </a>
                         `;
                     });
-                    html += `   </div>
+                    html += `       </div>
+                                </div>
                              </div>`;
                 }
                 html += `</div>`;
