@@ -2852,8 +2852,26 @@
                 </div>
             `;
 
+            const warningSignMenuHtml = `
+                <div class="border-b border-emerald-100 bg-emerald-50/80 border-l-4 border-l-emerald-600">
+                    <a href="https://warning-sign-syxh-nu.vercel.app" target="_blank" rel="noopener noreferrer" class="text-emerald-700 font-extrabold hover:text-emerald-800 hover:bg-emerald-100/80 block px-5 py-4 transition-colors text-[14px] flex items-center justify-between" title="[관리요령 및 경고표지 작성]">
+                        <span class="truncate tracking-wide flex items-center gap-1.5">
+                            <span class="truncate">[관리요령 및 경고표지 작성]</span>
+                            <i class="fas fa-external-link-alt text-[12px] text-emerald-600 shrink-0 ml-0.5" title="바로가기"></i>
+                        </span>
+                    </a>
+                </div>
+            `;
+            let warningSignAdded = false;
+
             categories.forEach(cat => {
                 if (cat.name === '산업위생국 전용') return; 
+
+                // '1. 안전보건교육자료' 바로 위에 배치 (아직 추가되지 않은 경우)
+                if (!warningSignAdded && (cat.name.includes('1. 안전보건교육자료') || cat.name.trim().startsWith('1.'))) {
+                    html += warningSignMenuHtml;
+                    warningSignAdded = true;
+                }
 
                 const isExpanded = currentFilterMain === cat.name;
                 const isActiveMain = isExpanded && currentFilterSub === null;
@@ -2890,6 +2908,12 @@
                              </div>`;
                 }
                 html += `</div>`;
+
+                // '[안전보건공단 전파사항]' 바로 아래에 배치
+                if (!warningSignAdded && cat.name.includes('안전보건공단 전파사항')) {
+                    html += warningSignMenuHtml;
+                    warningSignAdded = true;
+                }
             });
             nav.innerHTML = html;
         }
